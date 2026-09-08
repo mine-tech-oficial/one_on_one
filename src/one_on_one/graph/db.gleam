@@ -4,7 +4,7 @@ import gleam/list
 import gleam/result
 import gleam/string
 import graph
-import graph_utils
+import one_on_one/graph/utils
 import simplifile
 
 pub type UserData {
@@ -66,7 +66,7 @@ pub fn save_graph(
       acc <> int.to_string(node.id) <> "," <> node.value.username <> "\n"
     })
 
-  graph_utils.fold(graph, nodes <> "\n", fn(acc, ctx) {
+  utils.fold(graph, nodes <> "\n", fn(acc, ctx) {
     dict.fold(ctx.outgoing, acc, fn(acc, node, _) {
       acc <> int.to_string(ctx.node.id) <> "," <> int.to_string(node) <> "\n"
     })

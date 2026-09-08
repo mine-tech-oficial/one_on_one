@@ -5,10 +5,10 @@ import gleam/int
 import gleam/list
 import gleam/result
 import graph
-import graph_db
 import lustre/attribute
 import lustre/element
 import lustre/element/html
+import one_on_one/graph/db
 import wisp
 
 pub fn handle_request(
@@ -54,7 +54,7 @@ fn serve_dashboard(req: wisp.Request, graph_db_path: String) -> wisp.Response {
 
   let is_authenticated = wisp.get_cookie(req, "session", wisp.Signed)
 
-  case graph_db.load_graph(graph_db_path) {
+  case db.load_graph(graph_db_path) {
     Error(_) -> wisp.internal_server_error()
     Ok(graph) ->
       html.html([attribute.lang("pt")], [
@@ -150,10 +150,10 @@ fn delete_user(
     [#("user_id", user_id), ..] -> {
       case int.parse(user_id) {
         Ok(user_id) ->
-          case graph_db.load_graph(graph_db_path) |> result.replace_error(Nil) {
+          case db.load_graph(graph_db_path) |> result.replace_error(Nil) {
             Ok(graph) ->
               case
-                graph_db.save_graph(
+                db.save_graph(
                   graph.remove_node(graph, user_id),
                   graph_db_path,
                   graph_db_temp_path,

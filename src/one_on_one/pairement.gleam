@@ -8,11 +8,11 @@ import gleam/result
 import gleam/time/duration
 import gleam/time/timestamp
 import graph
-import graph_db
-import graph_matching
-import graph_utils
 import grom
 import grom/message
+import one_on_one/graph/db
+import one_on_one/graph/matching
+import one_on_one/graph/utils
 import prng/random
 
 pub type PairementMsg {
@@ -119,7 +119,7 @@ fn on_message(
     }
     SimulatePairement(reply_to:) -> {
       let _ =
-        result.map(graph_db.load_graph(graph_db_path), fn(graph) {
+        result.map(db.load_graph(graph_db_path), fn(graph) {
           let #(msg, _, _) = get_pairing(graph, seed)
           process.send(reply_to, msg)
         })
@@ -127,9 +127,9 @@ fn on_message(
     }
     RunPairementMsg(reply_to:) -> {
       let assert Ok(seed) = {
-        use graph <- result.try(graph_db.load_graph(graph_db_path))
+        use graph <- result.try(db.load_graph(graph_db_path))
         let #(msg, graph, seed) = get_pairing(graph, seed)
-        let _ = graph_db.save_graph(graph, graph_db_path, graph_temp_path)
+        let _ = db.save_graph(graph, graph_db_path, graph_temp_path)
         process.send(reply_to, msg)
         Ok(seed)
       }
@@ -138,9 +138,9 @@ fn on_message(
     RunPairement -> {
       let assert Ok(seed) = case has_already_happened {
         False -> {
-          use graph <- result.try(graph_db.load_graph(graph_db_path))
+          use graph <- result.try(db.load_graph(graph_db_path))
           let #(msg, graph, seed) = get_pairing(graph, seed)
-          let _ = graph_db.save_graph(graph, graph_db_path, graph_temp_path)
+          let _ = db.save_graph(graph, graph_db_path, graph_temp_path)
           let _ =
             message.create(
               client,
@@ -175,7 +175,7 @@ fn get_pairing(
   seed: random.Seed,
 ) -> #(String, graph.Graph(graph.Undirected, value, Nil), random.Seed) {
   let #(matching, remaining, graph, seed) =
-    graph_matching.maximum_matching(graph, seed)
+    matching.maximum_matching(graph, seed)
   let students_count = list.length(graph.nodes(graph))
   let #(matching, trio, graph, seed) = case remaining {
     [] -> #(matching, Error(Nil), graph, seed)
@@ -193,7 +193,7 @@ fn get_pairing(
       }
     _ -> {
       let #(matching, remaining, graph, seed) =
-        graph_utils.fold(graph, graph.new(), fn(acc, ctx) {
+        utils.fold(graph, graph.new(), fn(acc, ctx) {
           list.fold(
             graph.nodes(acc),
             graph.insert_node(acc, ctx.node),
@@ -202,7 +202,7 @@ fn get_pairing(
             },
           )
         })
-        |> graph_matching.maximum_matching(seed)
+        |> matching.maximum_matching(seed)
       case remaining {
         [] -> #(matching, Error(Nil), graph, seed)
         [remaining, ..] ->

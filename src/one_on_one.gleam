@@ -1,4 +1,3 @@
-import app
 import clockwork
 import envoy
 import gleam/erlang/application
@@ -18,7 +17,6 @@ import gleam/result
 import gleam/string
 import gleam/time/timestamp
 import graph.{type Graph}
-import graph_db.{UserData}
 import grom
 import grom/command
 import grom/component/action_row
@@ -32,7 +30,9 @@ import grom/modification
 import grom/user
 import logging
 import mist
-import pairement
+import one_on_one/app
+import one_on_one/graph/db.{UserData}
+import one_on_one/pairement
 import simplifile
 import wisp
 import wisp/wisp_mist
@@ -419,7 +419,7 @@ fn on_guild_member_leave(
     Ok(id) -> {
       use graph <- load_graph(context.graph_db_path)
       case
-        graph_db.save_graph(
+        db.save_graph(
           graph.remove_node(graph, id),
           context.graph_db_path,
           context.graph_db_temp_path,
@@ -478,7 +478,7 @@ fn on_message_component_executed(
       ..,
     )) -> {
       let message = case
-        graph_db.save_graph(
+        db.save_graph(
           graph.new(),
           context.graph_db_path,
           context.graph_db_temp_path,
@@ -549,7 +549,7 @@ fn on_register_command(
       }
 
       let message = case
-        graph_db.save_graph(
+        db.save_graph(
           user_connections,
           context.graph_db_path,
           context.graph_db_temp_path,
@@ -585,7 +585,7 @@ fn on_register_command(
       }
 
       let message = case
-        graph_db.save_graph(
+        db.save_graph(
           user_connections,
           context.graph_db_path,
           context.graph_db_temp_path,
@@ -721,7 +721,7 @@ fn on_manage_command(
           }
 
           let message = case
-            graph_db.save_graph(
+            db.save_graph(
               user_connections,
               context.graph_db_path,
               context.graph_db_temp_path,
@@ -766,7 +766,7 @@ fn on_manage_command(
       }
 
       let message = case
-        graph_db.save_graph(
+        db.save_graph(
           user_connections,
           context.graph_db_path,
           context.graph_db_temp_path,
@@ -966,9 +966,9 @@ fn check_user_is_privileged(
 
 fn load_graph(
   graph_db_path: String,
-  fun: fn(Graph(graph.Undirected, graph_db.UserData, Nil)) -> Nil,
+  fun: fn(Graph(graph.Undirected, db.UserData, Nil)) -> Nil,
 ) -> Nil {
-  case graph_db.load_graph(graph_db_path) {
+  case db.load_graph(graph_db_path) {
     Ok(graph) -> fun(graph)
     Error(_) -> logging.log(logging.Error, "Couldn't load graph")
   }

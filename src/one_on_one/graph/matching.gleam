@@ -4,7 +4,7 @@ import gleam/list
 import gleam/result
 import gleam/set.{type Set}
 import graph.{type Graph, type Node}
-import graph_utils
+import one_on_one/graph/utils
 import prng/random
 
 type Matching =
@@ -307,7 +307,7 @@ fn mark_path(
 }
 
 fn edge_set(graph: Graph(direction, value, label)) -> Set(#(Int, Int)) {
-  graph_utils.fold(graph, set.new(), fn(acc, ctx) {
+  utils.fold(graph, set.new(), fn(acc, ctx) {
     acc
     |> dict.fold(ctx.incoming, _, fn(acc, id, _) {
       set.insert(acc, #(ctx.node.id, id))
