@@ -704,7 +704,7 @@ fn on_manage_command(
       case guild_member.get(context.client, guild_id, user_id) {
         Error(_) | Ok(Member(user: option.None, ..)) ->
           logging.log(logging.Error, "Couldn't get user")
-        Ok(Member(user: option.Some(user), ..)) -> {
+        Ok(Member(user: option.Some(user), ..) as member) -> {
           let user_connections = case int.parse(user_id) {
             Ok(id) ->
               graph.insert_node(
